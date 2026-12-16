@@ -27,8 +27,6 @@ targets:
       - path: ChronoChime/Resources/Assets.xcassets
       - path: ChronoChime/Resources/Sounds
         buildPhase: resources
-    info:
-      path: ChronoChime/Info.plist
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.chronochime.alarm
