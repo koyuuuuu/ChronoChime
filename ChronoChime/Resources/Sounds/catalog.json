@@ -1,0 +1,380 @@
+[
+  {
+    "id": "builtin_twin_bell",
+    "name": "クラシック・ツインベル",
+    "category": "classic",
+    "intensity": 5,
+    "description": "昔ながらの金属ベルが激しく鳴り響く定番目覚まし音",
+    "duration": 4,
+    "filename": "builtin_twin_bell.m4a"
+  },
+  {
+    "id": "builtin_digital_pipipi",
+    "name": "デジタル・ピピピピ",
+    "category": "classic",
+    "intensity": 5,
+    "description": "キレのある電子目覚まし時計の4連ビープ",
+    "duration": 2,
+    "filename": "builtin_digital_pipipi.m4a"
+  },
+  {
+    "id": "builtin_radar_pulse",
+    "name": "レーダー・パルス",
+    "category": "classic",
+    "intensity": 4,
+    "description": "スマホ標準風の聞き慣れたレーダー系アラーム",
+    "duration": 3.2,
+    "filename": "builtin_radar_pulse.m4a"
+  },
+  {
+    "id": "builtin_school_chime",
+    "name": "キンコンカンコン",
+    "category": "classic",
+    "intensity": 3,
+    "description": "ウェストミンスターの鐘（学校のチャイム）",
+    "duration": 6.4,
+    "filename": "builtin_school_chime.m4a"
+  },
+  {
+    "id": "builtin_buzzer_heavy",
+    "name": "強力ブザー",
+    "category": "classic",
+    "intensity": 5,
+    "description": "二度寝を許さない重厚なアラートブザー",
+    "duration": 2.4,
+    "filename": "builtin_buzzer_heavy.m4a"
+  },
+  {
+    "id": "builtin_rail_crossing",
+    "name": "カンカン・リズム",
+    "category": "classic",
+    "intensity": 4,
+    "description": "規則正しい金属音のリズムで強制覚醒",
+    "duration": 3,
+    "filename": "builtin_rail_crossing.m4a"
+  },
+  {
+    "id": "builtin_classic_desk_bell",
+    "name": "レトロ卓上ベル",
+    "category": "classic",
+    "intensity": 4,
+    "description": "澄んだ高音が響くホテル・卓上呼び鈴風",
+    "duration": 3.2,
+    "filename": "builtin_classic_desk_bell.m4a"
+  },
+  {
+    "id": "builtin_rapid_beeper",
+    "name": "ハイスピード・アラート",
+    "category": "classic",
+    "intensity": 5,
+    "description": "徐々にピッチが上がる緊急電子ビープ",
+    "duration": 2.4,
+    "filename": "builtin_rapid_beeper.m4a"
+  },
+  {
+    "id": "builtin_morning_marimba",
+    "name": "マリンバの朝",
+    "category": "gentle",
+    "intensity": 2,
+    "description": "木のぬくもりを感じる軽やかなマリンバフレーズ",
+    "duration": 4.8,
+    "filename": "builtin_morning_marimba.m4a"
+  },
+  {
+    "id": "builtin_dew_musicbox",
+    "name": "朝露オルゴール",
+    "category": "gentle",
+    "intensity": 2,
+    "description": "キラキラと繊細に響くオルゴールの旋律",
+    "duration": 6,
+    "filename": "builtin_dew_musicbox.m4a"
+  },
+  {
+    "id": "builtin_harp_sunrise",
+    "name": "ハープ・アルペジオ",
+    "category": "gentle",
+    "intensity": 2,
+    "description": "優雅なハープの上昇アルペジオ",
+    "duration": 5.2,
+    "filename": "builtin_harp_sunrise.m4a"
+  },
+  {
+    "id": "builtin_warm_piano",
+    "name": "温かなモーニングピアノ",
+    "category": "gentle",
+    "intensity": 2,
+    "description": "柔らかなメジャーセブンスのピアノコード",
+    "duration": 6.4,
+    "filename": "builtin_warm_piano.m4a"
+  },
+  {
+    "id": "builtin_japanese_fuurin",
+    "name": "夏の風鈴",
+    "category": "gentle",
+    "intensity": 2,
+    "description": "涼しげなガラス風鈴の余韻",
+    "duration": 5.6,
+    "filename": "builtin_japanese_fuurin.m4a"
+  },
+  {
+    "id": "builtin_sunrise_pad",
+    "name": "サンライズ・パッド",
+    "category": "gentle",
+    "intensity": 1,
+    "description": "朝日が昇るようにゆっくり広がるアンビエント和音",
+    "duration": 6.4,
+    "filename": "builtin_sunrise_pad.m4a"
+  },
+  {
+    "id": "builtin_wood_waltz",
+    "name": "木琴ワルツ",
+    "category": "gentle",
+    "intensity": 3,
+    "description": "三拍子で弾む可愛らしい木琴のメロディ",
+    "duration": 4.8,
+    "filename": "builtin_wood_waltz.m4a"
+  },
+  {
+    "id": "builtin_crystal_chime",
+    "name": "クリスタル・チャイム",
+    "category": "gentle",
+    "intensity": 3,
+    "description": "透明感あふれる高音ベルのハーモニー",
+    "duration": 4.8,
+    "filename": "builtin_crystal_chime.m4a"
+  },
+  {
+    "id": "builtin_morning_birds",
+    "name": "朝のさえずり",
+    "category": "nature",
+    "intensity": 2,
+    "description": "澄んだ朝に小鳥たちが歌う爽やかな目覚め",
+    "duration": 5.5,
+    "filename": "builtin_morning_birds.m4a"
+  },
+  {
+    "id": "builtin_forest_chorus",
+    "name": "森の鳥とチャイム",
+    "category": "nature",
+    "intensity": 2,
+    "description": "森のさえずりに優しいベルを重ねたヒーリング音",
+    "duration": 5.6,
+    "filename": "builtin_forest_chorus.m4a"
+  },
+  {
+    "id": "builtin_ocean_waves",
+    "name": "さざ波と朝ベル",
+    "category": "nature",
+    "intensity": 2,
+    "description": "穏やかな波音に心地よいベルが響く海辺の朝",
+    "duration": 6.4,
+    "filename": "builtin_ocean_waves.m4a"
+  },
+  {
+    "id": "builtin_temple_bell",
+    "name": "静寂の梵鐘（お寺の鐘）",
+    "category": "nature",
+    "intensity": 3,
+    "description": "深く荘厳な和の鐘の響き",
+    "duration": 6,
+    "filename": "builtin_temple_bell.m4a"
+  },
+  {
+    "id": "builtin_rain_chimes",
+    "name": "雨音とハープ",
+    "category": "nature",
+    "intensity": 2,
+    "description": "しとしと降る雨にハープの雫が落ちる癒やし音",
+    "duration": 6,
+    "filename": "builtin_rain_chimes.m4a"
+  },
+  {
+    "id": "builtin_singing_bowl",
+    "name": "シンギングボウル",
+    "category": "nature",
+    "intensity": 2,
+    "description": "瞑想的な倍音が揺らぐチベタンボウル",
+    "duration": 6,
+    "filename": "builtin_singing_bowl.m4a"
+  },
+  {
+    "id": "builtin_8bit_adventure",
+    "name": "8bit 冒険の朝",
+    "category": "melody",
+    "intensity": 4,
+    "description": "レトロゲーム風のワクワクするチップチューン",
+    "duration": 4.8,
+    "filename": "builtin_8bit_adventure.m4a"
+  },
+  {
+    "id": "builtin_chiptune_levelup",
+    "name": "レベルアップ・ファンファーレ",
+    "category": "melody",
+    "intensity": 4,
+    "description": "朝イチからテンションが上がるゲーム風ファンファーレ",
+    "duration": 3.6,
+    "filename": "builtin_chiptune_levelup.m4a"
+  },
+  {
+    "id": "builtin_lofi_epiano",
+    "name": "ローファイ・エレピ",
+    "category": "melody",
+    "intensity": 2,
+    "description": "おしゃれなカフェの朝のようなエレクトリックピアノ",
+    "duration": 6.4,
+    "filename": "builtin_lofi_epiano.m4a"
+  },
+  {
+    "id": "builtin_upbeat_synth",
+    "name": "アップビート・ポップ",
+    "category": "melody",
+    "intensity": 4,
+    "description": "軽快なシンセポップでシャキッと起床",
+    "duration": 4,
+    "filename": "builtin_upbeat_synth.m4a"
+  },
+  {
+    "id": "builtin_jazz_vibes",
+    "name": "ジャズ・ビブラフォン",
+    "category": "melody",
+    "intensity": 3,
+    "description": "心地よいスウィング感のビブラフォンコード",
+    "duration": 5.6,
+    "filename": "builtin_jazz_vibes.m4a"
+  },
+  {
+    "id": "builtin_tropical_steel",
+    "name": "トロピカル・スチールパン",
+    "category": "melody",
+    "intensity": 3,
+    "description": "南国リゾート気分の明るいスチールパン",
+    "duration": 4.4,
+    "filename": "builtin_tropical_steel.m4a"
+  },
+  {
+    "id": "builtin_royal_fanfare",
+    "name": "ロイヤル・ファンファーレ",
+    "category": "melody",
+    "intensity": 4,
+    "description": "堂々としたブラス風の目覚ましファンファーレ",
+    "duration": 4.4,
+    "filename": "builtin_royal_fanfare.m4a"
+  },
+  {
+    "id": "builtin_carillon_tower",
+    "name": "時計台のカリヨン",
+    "category": "melody",
+    "intensity": 3,
+    "description": "ヨーロッパの広場に響く時計台の組鐘",
+    "duration": 6,
+    "filename": "builtin_carillon_tower.m4a"
+  },
+  {
+    "id": "builtin_electro_pulse",
+    "name": "エレクトロ・パルス",
+    "category": "modern",
+    "intensity": 4,
+    "description": "近未来的なリズミカル・シンセパルス",
+    "duration": 3.2,
+    "filename": "builtin_electro_pulse.m4a"
+  },
+  {
+    "id": "builtin_future_alert",
+    "name": "フューチャー・アラート",
+    "category": "modern",
+    "intensity": 4,
+    "description": "SF映画のコックピット風スマートアラート",
+    "duration": 3,
+    "filename": "builtin_future_alert.m4a"
+  },
+  {
+    "id": "builtin_deep_bass_wake",
+    "name": "ディープベース・ウェイク",
+    "category": "modern",
+    "intensity": 4,
+    "description": "重低音とシャープなハイハット風クリックのビート",
+    "duration": 3.2,
+    "filename": "builtin_deep_bass_wake.m4a"
+  },
+  {
+    "id": "builtin_cyber_arpeggio",
+    "name": "サイバー・アルペジオ",
+    "category": "modern",
+    "intensity": 3,
+    "description": "ネオン時計に映える輝くシンセアルペジオ",
+    "duration": 4,
+    "filename": "builtin_cyber_arpeggio.m4a"
+  },
+  {
+    "id": "builtin_sonar_ping",
+    "name": "ソナー・ピング",
+    "category": "modern",
+    "intensity": 3,
+    "description": "潜水艦のソナーのように澄んで遠くまで届く音",
+    "duration": 4,
+    "filename": "builtin_sonar_ping.m4a"
+  },
+  {
+    "id": "builtin_minimal_drop",
+    "name": "ミニマル・ドロップ",
+    "category": "modern",
+    "intensity": 2,
+    "description": "水滴のようなモダン・ミニマルなトーン",
+    "duration": 4,
+    "filename": "builtin_minimal_drop.m4a"
+  },
+  {
+    "id": "builtin_emergency_siren",
+    "name": "エマージェンシー・サイレン",
+    "category": "intense",
+    "intensity": 5,
+    "description": "絶対に寝過ごせない日のための緊急サイレン",
+    "duration": 3,
+    "filename": "builtin_emergency_siren.m4a"
+  },
+  {
+    "id": "builtin_air_horn",
+    "name": "爆音エアホーン風",
+    "category": "intense",
+    "intensity": 5,
+    "description": "インパクト抜群の不協和ブラスホーン3連発",
+    "duration": 3,
+    "filename": "builtin_air_horn.m4a"
+  },
+  {
+    "id": "builtin_high_freq_wake",
+    "name": "シャープ・ハイビープ",
+    "category": "intense",
+    "intensity": 5,
+    "description": "耳に刺さる高周波クリアビープで即覚醒",
+    "duration": 2,
+    "filename": "builtin_high_freq_wake.m4a"
+  },
+  {
+    "id": "builtin_ticktock_rush",
+    "name": "加速チクタク・アラーム",
+    "category": "intense",
+    "intensity": 4,
+    "description": "時計の秒針が加速してベルに繋がるユニーク音",
+    "duration": 4,
+    "filename": "builtin_ticktock_rush.m4a"
+  },
+  {
+    "id": "builtin_drum_roll",
+    "name": "マーチング・ドラムロール",
+    "category": "intense",
+    "intensity": 4,
+    "description": "スネア連打とシンバル風の力強い起床ビート",
+    "duration": 3.2,
+    "filename": "builtin_drum_roll.m4a"
+  },
+  {
+    "id": "builtin_submarine_klaxon",
+    "name": "潜水艦クラクション",
+    "category": "intense",
+    "intensity": 5,
+    "description": "「アウーガ！」風の重低音警報クラクション",
+    "duration": 3.2,
+    "filename": "builtin_submarine_klaxon.m4a"
+  }
+]
