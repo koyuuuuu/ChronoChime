@@ -80,7 +80,7 @@ def main():
     )
     parser.add_argument(
         "--notes",
-        default="初回リリース：4テーマアナログ時計、内蔵42種＋ネット音源検索＋ライブラリ曲、分単位スヌーズ、LiveContainerロック＆消音鳴動対応。",
+        default="v1.0.1: ロック・消音テスト時に無音になりバイブのみ鳴っていたバックグラウンドオーディオ切替バグを修正。さらにBluetooth・有線イヤホン接続中でもiPhone本体スピーカーから強制鳴動する機能を追加しました。",
     )
     args = parser.parse_args()
     try:

@@ -201,9 +201,9 @@ final class AlarmScheduler: ObservableObject {
                 snoozeEnabled: true,
                 snoozeMinutes: 1,
                 maxSnoozeCount: 1,
-                fadeInSeconds: 5,
+                fadeInSeconds: 0,
                 vibrationEnabled: true,
-                volume: 0.9,
+                volume: 1.0,
                 dismissMethod: .standard
             )
             triggerAlarm(testAlarm, snoozeUsed: 0)

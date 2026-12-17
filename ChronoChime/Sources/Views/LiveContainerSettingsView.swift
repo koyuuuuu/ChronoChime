@@ -60,6 +60,30 @@ struct LiveContainerSettingsView: View {
                 }
 
                 // LiveContainer Diagnostic Status
+                Section("出力先・スピーカー強制設定") {
+                    Toggle(isOn: $audioEngine.forceBuiltInSpeaker) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("イヤホン接続時も本体スピーカーから強制鳴動")
+                                .font(.subheadline.weight(.semibold))
+                            Text("Bluetoothイヤホン・AirPods・有線イヤホン接続中でもiPhone本体から鳴らします（※録音は行いませんがiOS仕様上マイク権限が必要です）")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+
+                    statusRow(
+                        title: "現在の出力先",
+                        value: audioEngine.currentRouteDescription,
+                        ok: audioEngine.currentRouteDescription.contains("スピーカー")
+                    )
+
+                    statusRow(
+                        title: "スピーカー強制ルート",
+                        value: audioEngine.isUsingSpeakerForceRoute ? "有効 (.playAndRecord)" : (audioEngine.forceBuiltInSpeaker ? "待機開始時に有効化" : "OFF (.playback)"),
+                        ok: audioEngine.isUsingSpeakerForceRoute || !audioEngine.forceBuiltInSpeaker
+                    )
+                }
+
                 Section("LiveContainer オーディオ診断") {
                     statusRow(
                         title: "バックグラウンド待機（無音常駐）",
@@ -67,13 +91,8 @@ struct LiveContainerSettingsView: View {
                         ok: audioEngine.isKeepAliveActive
                     )
                     statusRow(
-                        title: "消音モード貫通カテゴリ",
-                        value: "AVAudioSession .playback",
-                        ok: true
-                    )
-                    statusRow(
-                        title: "現在の出力先",
-                        value: audioEngine.currentRouteDescription,
+                        title: "消音モード貫通",
+                        value: "有効（マナーモード無視）",
                         ok: true
                     )
                     statusRow(

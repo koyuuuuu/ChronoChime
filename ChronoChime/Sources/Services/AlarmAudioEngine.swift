@@ -10,9 +10,22 @@ final class AlarmAudioEngine: NSObject, ObservableObject {
 
     @Published private(set) var isKeepAliveActive: Bool = false
     @Published private(set) var isRinging: Bool = false
-    @Published private(set) var currentRouteDescription: String = "スピーカー"
+    @Published private(set) var currentRouteDescription: String = "内蔵スピーカー"
+    @Published private(set) var isUsingSpeakerForceRoute: Bool = false
     @Published private(set) var lastAudioError: String?
     @Published private(set) var currentEffectiveVolume: Float = 0.0
+
+    /// When true, uses `.playAndRecord` + `.defaultToSpeaker` (without Bluetooth options)
+    /// + `overrideOutputAudioPort(.speaker)` so the alarm blasts from iPhone's built-in speaker
+    /// even while Bluetooth (AirPods etc.) or wired earphones are connected.
+    @Published var forceBuiltInSpeaker: Bool {
+        didSet {
+            UserDefaults.standard.set(forceBuiltInSpeaker, forKey: Self.forceSpeakerKey)
+            reconfigureActiveSessionIfNeeded()
+        }
+    }
+
+    private static let forceSpeakerKey = "chronochime_force_builtin_speaker_v1"
 
     private var keepAlivePlayer: AVAudioPlayer?
     private var alarmPlayer: AVAudioPlayer?
@@ -28,20 +41,96 @@ final class AlarmAudioEngine: NSObject, ObservableObject {
     private var activeVibration: Bool = true
 
     override init() {
+        if UserDefaults.standard.object(forKey: Self.forceSpeakerKey) == nil {
+            self.forceBuiltInSpeaker = true
+        } else {
+            self.forceBuiltInSpeaker = UserDefaults.standard.bool(forKey: Self.forceSpeakerKey)
+        }
         super.init()
         setupNotifications()
         refreshAudioRouteInfo()
     }
 
-    // MARK: - LiveContainer Background Keep-Alive
+    /// Checks whether the active host bundle (ChronoChime or LiveContainer) declares NSMicrophoneUsageDescription.
+    /// Checking this prevents crashes if running inside an older LiveContainer build without mic usage key.
+    var isMicrophoneUsageSupportedInHostBundle: Bool {
+        Bundle.main.object(forInfoDictionaryKey: "NSMicrophoneUsageDescription") != nil
+    }
 
-    /// Starts or stops the zero-amplitude looping audio session that keeps LiveContainer
-    /// alive in background & while the screen is locked.
+    // MARK: - Unified Audio Session Configuration (Never deactivates in background!)
+
+    /// Configures and activates the AVAudioSession.
+    /// IMPORTANT: On iOS, calling `setActive(false)` or switching to non-mixable while backgrounded/locked
+    /// causes `AVAudioSessionErrorCodeCannotStartPlaying` / `CannotInterruptOthers`.
+    /// Therefore we ALWAYS include `.mixWithOthers` and NEVER deactivate before ringing.
+    @discardableResult
+    private func configureAudioSession(preferSpeakerForce: Bool, allowCategoryChange: Bool) -> Bool {
+        let session = AVAudioSession.sharedInstance()
+
+        if allowCategoryChange {
+            // 1. Try built-in speaker forced routing (.playAndRecord + .defaultToSpeaker, NO Bluetooth options)
+            if preferSpeakerForce && isMicrophoneUsageSupportedInHostBundle {
+                do {
+                    try session.setCategory(
+                        .playAndRecord,
+                        mode: .default,
+                        options: [.defaultToSpeaker, .mixWithOthers]
+                    )
+                    try session.setActive(true)
+                    try? session.overrideOutputAudioPort(.speaker)
+                    isUsingSpeakerForceRoute = true
+                    lastAudioError = nil
+                    refreshAudioRouteInfo()
+                    return true
+                } catch {
+                    // Fall through safely to .playback if mic permission denied or restricted
+                    lastAudioError = "スピーカー強制切替不可（標準再生へフォールバック）: \(error.localizedDescription)"
+                }
+            }
+
+            // 2. Reliable .playback fallback (ignores Silent Mode switch, works locked, no mic permission needed)
+            do {
+                try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+                try session.setActive(true)
+                isUsingSpeakerForceRoute = false
+                refreshAudioRouteInfo()
+                return true
+            } catch {
+                lastAudioError = "オーディオセッション設定エラー: \(error.localizedDescription)"
+                isUsingSpeakerForceRoute = false
+                refreshAudioRouteInfo()
+                return false
+            }
+        } else {
+            // While already running in background/locked screen: DO NOT deactivate or forcibly swap categories.
+            // Just re-apply speaker override if already in .playAndRecord, and ensure active.
+            if session.category == .playAndRecord && preferSpeakerForce {
+                try? session.overrideOutputAudioPort(.speaker)
+                isUsingSpeakerForceRoute = true
+            }
+            try? session.setActive(true)
+            refreshAudioRouteInfo()
+            return true
+        }
+    }
+
+    private func reconfigureActiveSessionIfNeeded() {
+        guard isKeepAliveActive || isRinging else { return }
+        let isForeground = UIApplication.shared.applicationState == .active
+        configureAudioSession(preferSpeakerForce: forceBuiltInSpeaker, allowCategoryChange: isForeground)
+    }
+
+    func restoreSessionAfterPreview() {
+        reconfigureActiveSessionIfNeeded()
+    }
+
+    // MARK: - LiveContainer / SideStore Background Keep-Alive
+
     func updateKeepAlive(shouldStayAlive: Bool) {
         if shouldStayAlive {
             startKeepAliveIfNeeded()
         } else if !isRinging {
-            stopKeepAlive()
+            stopKeepAliveAndDeactivateIfIdle()
         }
     }
 
@@ -52,28 +141,27 @@ final class AlarmAudioEngine: NSObject, ObservableObject {
             return
         }
 
+        let isForeground = UIApplication.shared.applicationState == .active
+        configureAudioSession(preferSpeakerForce: forceBuiltInSpeaker, allowCategoryChange: isForeground)
+
+        guard let url = Self.resolveBundledFile(named: "silence_keepalive.wav") else {
+            lastAudioError = "無音キープアライブ音源が見つかりません"
+            isKeepAliveActive = false
+            return
+        }
+
         do {
-            let session = AVAudioSession.sharedInstance()
-            // .playback bypasses hardware silent switch and keeps background audio alive
-            // .mixWithOthers prevents stopping user's music/podcasts while waiting for alarm
-            try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
-            try session.setActive(true)
-
-            guard let url = Self.resolveBundledFile(named: "silence_keepalive.wav") else {
-                lastAudioError = "無音キープアライブ音源が見つかりません"
-                isKeepAliveActive = false
-                return
-            }
-
             let player = try AVAudioPlayer(contentsOf: url)
             player.numberOfLoops = -1
-            // Keep volume tiny non-zero on exact zero-sample PCM so iOS CoreAudio never optimizes away the stream
+            // Tiny non-zero gain on exact zero-sample PCM keeps CoreAudio stream alive overnight
             player.volume = 0.01
             player.prepareToPlay()
             let started = player.play()
             keepAlivePlayer = player
             isKeepAliveActive = started
-            lastAudioError = nil
+            if started {
+                lastAudioError = nil
+            }
             refreshAudioRouteInfo()
         } catch {
             lastAudioError = "バックグラウンド待機開始エラー: \(error.localizedDescription)"
@@ -81,13 +169,16 @@ final class AlarmAudioEngine: NSObject, ObservableObject {
         }
     }
 
-    func stopKeepAlive() {
+    private func stopKeepAliveAndDeactivateIfIdle() {
         keepAlivePlayer?.stop()
         keepAlivePlayer = nil
         isKeepAliveActive = false
+        isUsingSpeakerForceRoute = false
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        refreshAudioRouteInfo()
     }
 
-    // MARK: - Alarm Ringing (Works in Locked & Silent Mode)
+    // MARK: - Alarm Ringing (Works in Locked Screen, Silent Mode, & Built-in Speaker)
 
     func startRinging(
         sound: SoundReference,
@@ -95,24 +186,34 @@ final class AlarmAudioEngine: NSObject, ObservableObject {
         fadeInSeconds: Int,
         vibrationEnabled: Bool
     ) {
-        stopRinging(resumeKeepAlive: false)
+        // Stop any previous alarm playback WITHOUT deactivating AVAudioSession or stopping keep-alive first!
+        fadeTimer?.invalidate()
+        fadeTimer = nil
+        vibrationTimer?.invalidate()
+        vibrationTimer = nil
+        alarmPlayer?.stop()
+        alarmPlayer = nil
+        if usesAppleMusicFallback {
+            MPMusicPlayerController.applicationMusicPlayer.stop()
+            usesAppleMusicFallback = false
+        }
 
         self.activeRingingSound = sound
-        self.targetVolume = max(0.15, min(1.0, targetVolume))
+        self.targetVolume = max(0.2, min(1.0, targetVolume))
         self.fadeTotal = TimeInterval(max(0, fadeInSeconds))
         self.fadeElapsed = 0
         self.activeVibration = vibrationEnabled
-        self.usesAppleMusicFallback = false
 
-        // Switch audio session to exclusive .playback (interrupts other audio + ignores Silent Mode switch!)
-        do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback, mode: .default, options: [])
-            try session.setActive(true)
-            refreshAudioRouteInfo()
-        } catch {
-            lastAudioError = "オーディオセッション切替エラー: \(error.localizedDescription)"
-        }
+        // CRITICAL FIX:
+        // Never call setActive(false) before ringing!
+        // If we are already active in background (keep-alive running), keep the active session untouched
+        // so iOS never rejects playback with `cannotStartPlaying` / `cannotInterruptOthers`.
+        let isForeground = UIApplication.shared.applicationState == .active
+        let hasActiveKeepAlive = (keepAlivePlayer?.isPlaying == true)
+        configureAudioSession(
+            preferSpeakerForce: forceBuiltInSpeaker,
+            allowCategoryChange: isForeground || !hasActiveKeepAlive
+        )
 
         var started = false
 
@@ -122,17 +223,36 @@ final class AlarmAudioEngine: NSObject, ObservableObject {
             started = startAVAudioPlayer(with: url)
         }
 
-        // Guaranteed safety fallback: if custom/music file failed, play built-in Twin Bell so user NEVER oversleeps
+        // Guaranteed safety fallback: play built-in Twin Bell so user NEVER oversleeps
         if !started, let fallbackURL = Self.resolveBundledFile(named: "builtin_twin_bell.m4a") {
             lastAudioError = "選択音源の再生に失敗したため標準ベルで鳴動しました"
             started = startAVAudioPlayer(with: fallbackURL)
         }
 
+        // If playback still failed on current session (e.g. .playAndRecord issue), force .playback retry
+        if !started {
+            configureAudioSession(preferSpeakerForce: false, allowCategoryChange: true)
+            if let url = SoundLibraryManager.shared.resolveURL(for: sound) ?? Self.resolveBundledFile(named: "builtin_twin_bell.m4a") {
+                started = startAVAudioPlayer(with: url)
+            }
+        }
+
         isRinging = started
+        if started {
+            lastAudioError = nil
+        }
+
+        // Keep keepAlivePlayer running silently alongside OR stop only after alarmPlayer is confirmed playing
+        if started, let alarm = alarmPlayer, alarm.isPlaying {
+            keepAlivePlayer?.stop()
+            keepAlivePlayer = nil
+            isKeepAliveActive = false
+        }
 
         if vibrationEnabled {
             startVibrationLoop()
         }
+        refreshAudioRouteInfo()
     }
 
     func stopRinging(resumeKeepAlive: Bool) {
@@ -154,13 +274,10 @@ final class AlarmAudioEngine: NSObject, ObservableObject {
         activeRingingSound = nil
 
         if resumeKeepAlive {
-            // Re-enter mixable silent keep-alive for remaining alarms
-            keepAlivePlayer?.stop()
-            keepAlivePlayer = nil
+            // Re-start silent keep-alive without deactivating the audio session
             startKeepAliveIfNeeded()
         } else {
-            stopKeepAlive()
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            stopKeepAliveAndDeactivateIfIdle()
         }
     }
 
@@ -170,7 +287,7 @@ final class AlarmAudioEngine: NSObject, ObservableObject {
         do {
             let player = try AVAudioPlayer(contentsOf: url)
             player.numberOfLoops = -1
-            let initialVol: Float = fadeTotal > 0 ? min(0.08, targetVolume) : targetVolume
+            let initialVol: Float = fadeTotal > 0 ? min(0.12, targetVolume) : targetVolume
             player.volume = initialVol
             currentEffectiveVolume = initialVol
             player.prepareToPlay()
@@ -200,12 +317,10 @@ final class AlarmAudioEngine: NSObject, ObservableObject {
         let query = MPMediaQuery(filterPredicates: [predicate])
         guard let item = query.items?.first else { return false }
 
-        // If track has local non-DRM assetURL, play via AVAudioPlayer for smooth fade-in & seamless loop
         if let assetURL = item.assetURL {
             return startAVAudioPlayer(with: assetURL)
         }
 
-        // Otherwise fallback to MPMusicPlayerController (works for Apple Music catalog tracks)
         let musicPlayer = MPMusicPlayerController.applicationMusicPlayer
         musicPlayer.setQueue(with: MPMediaItemCollection(items: [item]))
         musicPlayer.repeatMode = .one
@@ -219,23 +334,22 @@ final class AlarmAudioEngine: NSObject, ObservableObject {
     private func startFadeInTimer() {
         fadeTimer?.invalidate()
         let step: TimeInterval = 0.25
-        fadeTimer = Timer.scheduledTimer(withTimeInterval: step, repeats: true) { [weak self] timer in
+        fadeTimer = Timer.scheduledTimer(withTimeInterval: step, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 guard let self, let player = self.alarmPlayer, self.isRinging else {
-                    timer.invalidate()
+                    self?.fadeTimer?.invalidate()
                     return
                 }
                 self.fadeElapsed += step
                 let progress = min(1.0, self.fadeElapsed / max(1.0, self.fadeTotal))
-                // Gentle perceptual ease-in curve
-                let curved = Float(pow(progress, 1.35))
-                let vol = max(0.06, self.targetVolume * curved)
+                let curved = Float(pow(progress, 1.25))
+                let vol = max(0.10, self.targetVolume * curved)
                 player.volume = vol
                 self.currentEffectiveVolume = vol
                 if progress >= 1.0 {
                     player.volume = self.targetVolume
                     self.currentEffectiveVolume = self.targetVolume
-                    timer.invalidate()
+                    self.fadeTimer?.invalidate()
                 }
             }
         }
@@ -292,9 +406,7 @@ final class AlarmAudioEngine: NSObject, ObservableObject {
                 break
             case .ended:
                 if isRinging, let sound = activeRingingSound {
-                    // Resume alarm immediately after phone call / Siri ends
-                    try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
-                    try? AVAudioSession.sharedInstance().setActive(true)
+                    configureAudioSession(preferSpeakerForce: forceBuiltInSpeaker, allowCategoryChange: false)
                     if let player = alarmPlayer, !player.isPlaying {
                         player.play()
                     } else if usesAppleMusicFallback {
@@ -315,13 +427,19 @@ final class AlarmAudioEngine: NSObject, ObservableObject {
 
     @objc private func handleRouteChange(_ notification: Notification) {
         Task { @MainActor in
+            let session = AVAudioSession.sharedInstance()
+            // Re-enforce built-in speaker if headphones/Bluetooth connected or disconnected
+            if forceBuiltInSpeaker && session.category == .playAndRecord {
+                try? session.overrideOutputAudioPort(.speaker)
+            }
             refreshAudioRouteInfo()
-            // If headphones are unplugged while ringing or keeping alive, keep playing through phone speaker!
+
+            // Never let headphone plug/unplug pause our alarm or keep-alive
             if isRinging, let player = alarmPlayer, !player.isPlaying {
-                try? AVAudioSession.sharedInstance().setActive(true)
+                try? session.setActive(true)
                 player.play()
             } else if isKeepAliveActive, let keeper = keepAlivePlayer, !keeper.isPlaying {
-                try? AVAudioSession.sharedInstance().setActive(true)
+                try? session.setActive(true)
                 keeper.play()
             }
         }
@@ -330,9 +448,20 @@ final class AlarmAudioEngine: NSObject, ObservableObject {
     func refreshAudioRouteInfo() {
         let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
         if let first = outputs.first {
-            currentRouteDescription = first.portName
+            switch first.portType {
+            case .builtInSpeaker:
+                currentRouteDescription = "iPhone内蔵スピーカー"
+            case .builtInReceiver:
+                currentRouteDescription = "受話スピーカー"
+            case .bluetoothA2DP, .bluetoothHFP, .bluetoothLE:
+                currentRouteDescription = "Bluetooth (\(first.portName))"
+            case .headphones:
+                currentRouteDescription = "有線イヤホン (\(first.portName))"
+            default:
+                currentRouteDescription = first.portName
+            }
         } else {
-            currentRouteDescription = "内蔵スピーカー"
+            currentRouteDescription = "iPhone内蔵スピーカー"
         }
     }
 

@@ -305,6 +305,7 @@ final class SoundLibraryManager: NSObject, ObservableObject {
             MPMusicPlayerController.applicationMusicPlayer.stop()
         }
         currentlyPreviewingID = nil
+        AlarmAudioEngine.shared.restoreSessionAfterPreview()
     }
 }
 

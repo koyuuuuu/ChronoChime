@@ -17,9 +17,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0.0</string>
+	<string>1.0.1</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>2</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>
@@ -29,6 +29,8 @@
 	</dict>
 	<key>NSAppleMusicUsageDescription</key>
 	<string>ミュージックライブラリの曲をアラーム音として選択・再生するために使用します。</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>イヤホン接続時にもiPhone本体スピーカーから強制的にアラーム音を鳴らすためのオーディオ出力切替にのみ使用します（録音は一切行いません）。</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
